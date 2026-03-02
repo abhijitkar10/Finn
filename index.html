@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>5-Year Portfolio Simulator (INR)</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>5-Year Portfolio Simulator</h1>
+      <p>Monthly simulation over 60 months with scenarios, crashes, bond failure, internet baselines, and India LTCG.</p>
+    </header>
+
+    <main class="container">
+      <section class="panel">
+        <h2>Controls</h2>
+        <div class="grid-2">
+          <div>
+            <label for="scenario">Return scenario</label>
+            <select id="scenario">
+              <option value="conservative">Conservative (Min)</option>
+              <option value="base" selected>Base (Mid)</option>
+              <option value="aggressive">Aggressive (Max)</option>
+            </select>
+          </div>
+          <div>
+            <label for="compounding">Compounding method</label>
+            <select id="compounding">
+              <option value="simple">Simple monthly (rate/12)</option>
+              <option value="effective" selected>Effective monthly ((1+r)^(1/12)-1)</option>
+            </select>
+          </div>
+          <div>
+            <label for="months">Months</label>
+            <input id="months" type="number" min="1" max="120" value="60" />
+          </div>
+        </div>
+
+        <details>
+          <summary>Bond failure</summary>
+          <div class="grid-3">
+            <div>
+              <label for="bond-fails">Bond fails?</label>
+              <select id="bond-fails">
+                <option value="no" selected>No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label for="bond-fail-month">Fail month (1–60)</label>
+              <input id="bond-fail-month" type="number" min="1" max="60" value="24" />
+            </div>
+            <div>
+              <label for="bond-partial">Partial recovery (%)</label>
+              <input id="bond-partial" type="number" min="0" max="100" value="0" />
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>Market crashes</summary>
+          <div class="grid-2">
+            <div class="crash-block">
+              <h3>Crash A</h3>
+              <label>Severity</label>
+              <select id="crashA-severity">
+                <option value="none" selected>None</option>
+                <option value="-0.10">Mild (-10%)</option>
+                <option value="-0.25">Moderate (-25%)</option>
+                <option value="-0.40">Severe (-40%)</option>
+              </select>
+              <label>Month</label>
+              <input id="crashA-month" type="number" min="1" max="60" value="12" />
+              <label>Applies to</label>
+              <select id="crashA-scope">
+                <option value="allExceptFD" selected>All market assets (ex-FD)</option>
+                <option value="excludeArbitrage">Exclude arbitrage</option>
+                <option value="equityMulti">Equity + Multi-asset only</option>
+                <option value="preciousMetals">Precious metals only</option>
+              </select>
+            </div>
+
+            <div class="crash-block">
+              <h3>Crash B</h3>
+              <label>Severity</label>
+              <select id="crashB-severity">
+                <option value="none" selected>None</option>
+                <option value="-0.10">Mild (-10%)</option>
+                <option value="-0.25">Moderate (-25%)</option>
+                <option value="-0.40">Severe (-40%)</option>
+              </select>
+              <label>Month</label>
+              <input id="crashB-month" type="number" min="1" max="60" value="36" />
+              <label>Applies to</label>
+              <select id="crashB-scope">
+                <option value="allExceptFD" selected>All market assets (ex-FD)</option>
+                <option value="excludeArbitrage">Exclude arbitrage</option>
+                <option value="equityMulti">Equity + Multi-asset only</option>
+                <option value="preciousMetals">Precious metals only</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2>Per-Year Rates (Equity / Gold / Silver)</h2>
+        <div class="grid-3">
+          <div>
+            <label>Equity Year 1–5 %</label>
+            <div class="grid-3">
+              <input id="eq-y1" type="number" step="0.01" placeholder="Y1 %" />
+              <input id="eq-y2" type="number" step="0.01" placeholder="Y2 %" />
+              <input id="eq-y3" type="number" step="0.01" placeholder="Y3 %" />
+            </div>
+            <div class="grid-3" style="margin-top:8px">
+              <input id="eq-y4" type="number" step="0.01" placeholder="Y4 %" />
+              <input id="eq-y5" type="number" step="0.01" placeholder="Y5 %" />
+            </div>
+          </div>
+          <div>
+            <label>Gold Year 1–5 %</label>
+            <div class="grid-3">
+              <input id="gold-y1" type="number" step="0.01" placeholder="Y1 %" />
+              <input id="gold-y2" type="number" step="0.01" placeholder="Y2 %" />
+              <input id="gold-y3" type="number" step="0.01" placeholder="Y3 %" />
+            </div>
+            <div class="grid-3" style="margin-top:8px">
+              <input id="gold-y4" type="number" step="0.01" placeholder="Y4 %" />
+              <input id="gold-y5" type="number" step="0.01" placeholder="Y5 %" />
+            </div>
+          </div>
+          <div>
+            <label>Silver Year 1–5 %</label>
+            <div class="grid-3">
+              <input id="silver-y1" type="number" step="0.01" placeholder="Y1 %" />
+              <input id="silver-y2" type="number" step="0.01" placeholder="Y2 %" />
+              <input id="silver-y3" type="number" step="0.01" placeholder="Y3 %" />
+            </div>
+            <div class="grid-3" style="margin-top:8px">
+              <input id="silver-y4" type="number" step="0.01" placeholder="Y4 %" />
+              <input id="silver-y5" type="number" step="0.01" placeholder="Y5 %" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+
+      <section class="panel">
+        <h2>Instruments</h2>
+        <div class="table-wrap">
+          <table id="instruments-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Amount (INR)</th>
+                <th>Min %</th>
+                <th>Base %</th>
+                <th>Max %</th>
+                <th>Category</th>
+                <th>Tax Category</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+        <button id="run-sim">Run Simulation</button>
+      </section>
+
+      <section class="panel">
+        <h2>Taxes (India LTCG)</h2>
+        <div class="grid-2" id="tax-editor">
+          <!-- Tax config injected by JS -->
+        </div>
+        <div class="tax-summary">
+          <div><strong>Total Tax:</strong> <span id="total-tax">—</span></div>
+          <div><strong>Net (after tax):</strong> <span id="net-after-tax">—</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>FD vs Others Comparisons</h2>
+        <div class="grid-2">
+          <div class="chart-card">
+            <h3>Others Effective CAGR</h3>
+            <div id="others-cagr">—</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="chart-card">
+            <h3>FD vs Others (both 20L)</h3>
+            <canvas id="fd-vs-others-chart"></canvas>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <h2>FD vs Others Scenario Gallery</h2>
+          <p class="muted">Curated permutations across scenarios, crashes, and bond failure.</p>
+          <div id="fd-gallery" class="grid-2">
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Disclaimer: Simulation for educational purposes only; not financial advice.</span>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
